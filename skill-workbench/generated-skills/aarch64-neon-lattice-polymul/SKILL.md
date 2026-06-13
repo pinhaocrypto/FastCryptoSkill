@@ -22,6 +22,8 @@ constant-time review for new rings or parameter sets.
 - Do not import Cortex-M4 scalar DSP tradeoffs as Neon layout rules.
 - Do not organize guidance around existing schemes; they are examples only.
 - Do not copy scheme-specific root tables, cutoffs, constants, or reductions.
+- Do not over-schedule manually when the user wants Slothy. Stop after
+  instruction selection and layout planning.
 
 ## Workflow
 
@@ -35,7 +37,11 @@ constant-time review for new rings or parameter sets.
    `references/neon-range-proof-notes.md`.
 5. For transform choices, read
    `references/neon-transform-selection-for-new-rings.md`.
-6. Use `references/case-studies/README.md` only for archetype examples.
+6. When the user wants Slothy, produce a clean kernel contract with instruction
+   selection, layout, range contract, constant contract, memory contract, and
+   reserved-register constraints, then hand off to
+   `slothy-symbolic-asm-authoring`.
+7. Use `references/case-studies/README.md` only for archetype examples.
 
 ## References to read first
 

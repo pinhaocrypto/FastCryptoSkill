@@ -1,0 +1,74 @@
+kernel:
+  name: KERNEL_NAME
+  source: KERNEL_NAME.sym.S
+  target_arch: aarch64_neon
+  target_microarchitecture: cortex_a55
+  workflow: allocate-and-optimize # allocate-and-optimize | ra-then-window-opt | macro-ra-unfold-window-opt
+
+region:
+  start_label: KERNEL_NAME_slothy_start
+  end_label: KERNEL_NAME_slothy_end
+  expected_instruction_count:
+
+abi:
+  inputs:
+    x0: input_output_pointer
+    x1: input_pointer
+    x2: constants_pointer
+  outputs:
+    x0: input_output_pointer
+  concrete_gprs_allowed:
+    - x0
+    - x1
+    - x2
+    - sp
+  reserved_registers:
+    - x18
+    - x19
+    - x20
+    - x21
+    - x22
+    - x23
+    - x24
+    - x25
+    - x26
+    - x27
+    - x28
+    - x29
+    - x30
+  fixed_vector_registers: []
+
+operation:
+  description:
+  instruction_sequence_summary:
+  live_ins: []
+  live_outs: []
+
+memory_contract:
+  loads: []
+  stores: []
+  aliasing:
+  alignment:
+  public_offsets_only: true
+
+constant_contract:
+  constants: []
+  representation:
+
+range_contract:
+  input_ranges: []
+  intermediate_ranges: []
+  output_range:
+  narrowing_points: []
+
+constant_time_contract:
+  secret_inputs: []
+  public_inputs: []
+  no_secret_dependent_branches: true
+  no_secret_dependent_memory_access: true
+
+post_slothy_validation:
+  assemble_command:
+  reference_tests:
+  kat_tests:
+  benchmark_command:
