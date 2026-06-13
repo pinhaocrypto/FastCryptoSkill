@@ -1,0 +1,164 @@
+version: 1
+workbench: lattice-polynomial-multiplication
+intent: source inventory only
+final_skills_created: false
+rule_inference_status: not-started
+design_requirement:
+  primary_scope:
+    - new polynomial rings
+    - new parameter sets
+  case_studies_only:
+    - Kyber
+    - Dilithium
+    - NTRU
+    - NTRU Prime
+    - Saber
+
+sources:
+  - id: jumping-by-inverse-2024
+    file: sources/JumpingBYInverse-2024-644.pdf
+    title: Jumping for Bernstein-Yang Inversion
+    year: 2024
+    role: primary-source
+    scope: aarch64-neon
+    schemes_mentioned:
+      - NTRU Prime
+      - NTRU
+      - BIKE
+      - ElGamal
+    platforms_mentioned:
+      - ARMv8 NEON
+      - Cortex-A53
+      - Cortex-A72
+      - Cortex-A76
+      - Apple M1
+    use_as_primary_evidence_for_algorithm_details: true
+    use_only_as_taxonomy_or_cross_platform_comparison: false
+    source_notes:
+      - Primary evidence for jumpdivstep-based inversion and its underlying polynomial multiplication choices in the NTRU Prime implementation context.
+      - Treat NTRU Prime as a case study, not as the main scope of future skills.
+
+  - id: neon-ntt-2021
+    file: sources/NeonNTT-2021-986.pdf
+    title: "Neon NTT: Faster Dilithium, Kyber, and Saber on Cortex-A72 and Apple M1"
+    year: 2021
+    role: primary-source
+    scope: aarch64-neon
+    schemes_mentioned:
+      - Dilithium
+      - Kyber
+      - Saber
+      - NTRU
+      - NTRU Prime
+      - NTTRU
+    platforms_mentioned:
+      - Armv8-A
+      - Neon
+      - Cortex-A72
+      - Apple M1
+      - Cortex-M4
+      - AVX2
+      - Haswell
+      - Skylake
+      - Raspberry Pi 4
+    use_as_primary_evidence_for_algorithm_details: true
+    use_only_as_taxonomy_or_cross_platform_comparison: false
+    source_notes:
+      - Primary evidence for Armv8-A Neon NTT implementation techniques described by the paper.
+      - Dilithium, Kyber, and Saber are case-study schemes for this workbench.
+
+  - id: new-trick-polymul-2025
+    file: sources/NewTrickforPolyMul.pdf
+    title: A New Trick for Polynomial Multiplication
+    year: 2025
+    role: primary-source
+    scope: core
+    schemes_mentioned:
+      - NTRU Prime
+      - sntrup761
+      - ntrulpr761
+      - ML-KEM
+      - ML-DSA
+      - Kyber
+      - Dilithium
+      - Saber
+      - NTRU
+      - Falcon
+      - FN-DSA
+      - NewHope
+      - NTTRU
+    platforms_mentioned:
+      - ARM Neon
+      - Cortex-A72
+      - Raspberry Pi 4
+      - CryptoLine
+      - C++
+      - Neon intrinsics
+    use_as_primary_evidence_for_algorithm_details: true
+    use_only_as_taxonomy_or_cross_platform_comparison: false
+    source_notes:
+      - Primary evidence for the paper's CRT polynomial multiplication strategy using a monomial factor and its verification context.
+      - NTRU Prime parameter sets are case studies; the reusable interest is the treatment of unusual polynomial moduli.
+
+  - id: survey-polymul-lattice-2024
+    file: sources/SurveyofPolyMulforLattice-2023-1962.pdf
+    title: A Survey of Polynomial Multiplications for Lattice-Based Cryptosystems
+    year: 2024
+    role: survey
+    scope: core
+    schemes_mentioned:
+      - Dilithium
+      - Kyber
+      - NTRU
+      - NTRU Prime
+      - Saber
+      - Falcon
+      - NewHope
+      - NTTRU
+    platforms_mentioned:
+      - Armv7-M
+      - Armv7E-M
+      - Armv8-A
+      - AVX2
+      - Cortex-M4
+      - Cortex-A72
+      - Apple M1
+      - Neon
+    use_as_primary_evidence_for_algorithm_details: false
+    use_only_as_taxonomy_or_cross_platform_comparison: true
+    source_notes:
+      - Use as taxonomy for modular arithmetic, homomorphisms, polynomial moduli, and vectorization.
+      - Use as a router to primary papers where implementation details need original evidence.
+
+  - id: software-implementations-of-polynomial-2026
+    file: sources/software-implementations-of-polynomial.pdf
+    title: Software Implementations of Polynomial Multiplications for Lattice-Based Cryptosystems
+    year: 2026
+    role: router
+    scope: core
+    schemes_mentioned:
+      - Dilithium
+      - Kyber
+      - NTRU
+      - NTRU Prime
+      - Saber
+      - Falcon
+      - NewHope
+    platforms_mentioned:
+      - Armv7-M
+      - Armv7E-M
+      - Armv8-A
+      - Cortex-M3
+      - Cortex-M4
+      - Cortex-A72
+      - Apple M1
+      - Firestorm
+      - AVX2
+      - Haswell
+      - Neon
+      - CryptoLine
+    use_as_primary_evidence_for_algorithm_details: false
+    use_only_as_taxonomy_or_cross_platform_comparison: true
+    source_notes:
+      - Use as a router to chapters, cited primary publications, platform summaries, and comparison tables.
+      - Do not treat the dissertation as a final rule source without tracing specific algorithm claims to primary evidence.
