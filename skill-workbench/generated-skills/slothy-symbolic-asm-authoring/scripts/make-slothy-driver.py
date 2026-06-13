@@ -41,9 +41,12 @@ def render(values: dict[str, str]) -> str:
     name = get(values, "kernel.name", "KERNEL_NAME")
     source = get(values, "kernel.source", f"{name}.sym.S")
     target = get(values, "kernel.target_microarchitecture", "cortex_a55")
+    workflow = get(values, "kernel.workflow", "allocate-and-optimize")
     start = get(values, "region.start_label", f"{name}_slothy_start")
     end = get(values, "region.end_label", f"{name}_slothy_end")
-    output = source.replace(".sym.S", ".opt.S").replace(".S", ".opt.S")
+    alloc_output = source.replace(".macro_sym.S", ".alloc.S").replace(".sym.S", ".alloc.S").replace(".S", ".alloc.S")
+    real_alloc_output = source.replace(".macro_sym.S", ".real_alloc.S").replace(".sym.S", ".real_alloc.S").replace(".S", ".real_alloc.S")
+    opt_output = source.replace(".macro_sym.S", ".opt.S").replace(".sym.S", ".opt.S").replace(".S", ".opt.S")
 
     target_module = {
         "cortex_a55": "slothy.targets.aarch64.cortex_a55",
@@ -62,16 +65,16 @@ import slothy
 import slothy.targets.aarch64.aarch64_neon as AArch64_Neon
 import {target_module} as Target_Model
 
+WORKFLOW = "{workflow}"
 SOURCE = "{source}"
-OUTPUT = "{output}"
+ALLOC_OUTPUT = "{alloc_output}"
+REAL_ALLOC_OUTPUT = "{real_alloc_output}"
+OPT_OUTPUT = "{opt_output}"
 REGION_START = "{start}"
 REGION_END = "{end}"
 
 
 def configure(s):
-    s.config.variable_size = True
-    s.config.constraints.allow_reordering = True
-    s.config.constraints.functional_only = False
     s.config.constraints.allow_spills = False
     s.config.reserved_regs = list(s.config.reserved_regs) + [
         "x18",
@@ -80,12 +83,76 @@ def configure(s):
     ]
 
 
-def main():
+def new_slothy():
     s = slothy.Slothy(AArch64_Neon, Target_Model)
     configure(s)
+    return s
+
+
+def pass_allocate_and_optimize():
+    s = new_slothy()
+    s.config.variable_size = True
+    s.config.constraints.allow_reordering = True
+    s.config.constraints.functional_only = False
     s.load_source_from_file(SOURCE)
     s.optimize(start=REGION_START, end=REGION_END)
-    s.write_source_to_file(OUTPUT)
+    s.write_source_to_file(OPT_OUTPUT)
+
+
+def pass_register_allocate_only():
+    s = new_slothy()
+    s.config.allow_useless_instructions = True
+    s.config.inputs_are_outputs = False
+    s.config.constraints.functional_only = True
+    s.config.constraints.allow_reordering = False
+    s.load_source_from_file(SOURCE)
+    s.optimize(start=REGION_START, end=REGION_END)
+    s.write_source_to_file(ALLOC_OUTPUT)
+
+
+def pass_window_optimize_allocated():
+    s = new_slothy()
+    s.config.allow_useless_instructions = True
+    s.config.variable_size = True
+    s.config.split_heuristic = True
+    s.config.constraints.functional_only = False
+    s.config.constraints.allow_reordering = True
+    s.load_source_from_file(ALLOC_OUTPUT)
+    s.optimize(start=REGION_START, end=REGION_END)
+    s.write_source_to_file(OPT_OUTPUT)
+
+
+def pass_macro_unfold():
+    s = new_slothy()
+    s.load_source_from_file(ALLOC_OUTPUT)
+    s.unfold(start=REGION_START, end=REGION_END, macros=True, aliases=False)
+    s.write_source_to_file(REAL_ALLOC_OUTPUT)
+
+
+def pass_window_optimize_unfolded():
+    s = new_slothy()
+    s.config.allow_useless_instructions = True
+    s.config.variable_size = True
+    s.config.split_heuristic = True
+    s.config.constraints.functional_only = False
+    s.config.constraints.allow_reordering = True
+    s.load_source_from_file(REAL_ALLOC_OUTPUT)
+    s.optimize(start=REGION_START, end=REGION_END)
+    s.write_source_to_file(OPT_OUTPUT)
+
+
+def main():
+    if WORKFLOW == "allocate-and-optimize":
+        pass_allocate_and_optimize()
+    elif WORKFLOW == "ra-then-window-opt":
+        pass_register_allocate_only()
+        pass_window_optimize_allocated()
+    elif WORKFLOW == "macro-ra-unfold-window-opt":
+        pass_register_allocate_only()
+        pass_macro_unfold()
+        pass_window_optimize_unfolded()
+    else:
+        raise ValueError(f"unknown WORKFLOW: {{WORKFLOW}}")
 
 
 if __name__ == "__main__":

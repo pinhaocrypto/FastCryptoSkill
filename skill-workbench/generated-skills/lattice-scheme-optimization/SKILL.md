@@ -30,18 +30,30 @@ Use this skill for:
 
 1. Identify the scheme context and confirm it is NTRU+, HAETAE, derived
    NTRU-like, or derived Dilithium-like.
-2. Extract the ring profile: coefficient ring, polynomial modulus, dimensions,
+2. Read the family reference first:
+   `references/families/ntru-like.md` for NTRU+ or derived NTRU-like schemes,
+   and `references/families/dilithium-like.md` for HAETAE or derived
+   Dilithium-like schemes.
+3. Read the variant reference when applicable:
+   `references/variants/ntruplus.md` or `references/variants/haetae.md`.
+4. Extract the ring profile: coefficient ring, polynomial modulus, dimensions,
    operand ranges, and output conventions.
-3. Build the operation DAG: NTTs, pointwise products, matrix-vector products,
+5. Build the operation DAG: NTTs, pointwise products, matrix-vector products,
    challenge products, verification products, or NTRU-like multiplication.
-4. Select which operations need core polynomial-multiplication reasoning and
+6. Select which operations need core polynomial-multiplication reasoning and
    route those to `lattice-polymul-core`.
-5. Select target platform routes, such as `aarch64-neon-lattice-polymul`.
-6. If the user wants Slothy, stop at an instruction-selection-level kernel
+7. Select target platform routes, such as `aarch64-neon-lattice-polymul`.
+8. If the user wants Slothy, stop at an instruction-selection-level kernel
    contract and hand off to `slothy-symbolic-asm-authoring`.
 
 ## References to read first
 
+- For NTRU+ or NTRU-like work, read
+  `references/families/ntru-like.md`, then
+  `references/variants/ntruplus.md` when the concrete scheme is NTRU+.
+- For HAETAE or Dilithium-like work, read
+  `references/families/dilithium-like.md`, then
+  `references/variants/haetae.md` when the concrete scheme is HAETAE.
 - For completely new ring details, read
   `../lattice-polymul-core/references/new-ring-intake.md`.
 - For AArch64 Neon implementation planning, read

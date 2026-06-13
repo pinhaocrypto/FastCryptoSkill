@@ -7,6 +7,21 @@ Source basis: `pinhaocrypto/slothy_and_ra` demonstrates three workflows:
 allocate+optimize together, allocate first then window-optimize, and macro
 RA/unfold/window-optimize using a vendored Slothy checkout.
 
+## Workflow selection summary
+
+| Workflow | Use for | Typical input | Typical outputs |
+| --- | --- | --- | --- |
+| A: allocate and optimize together | small kernels, simple butterflies, modular multiply micro-kernels | `kernel.sym.S` | `kernel.opt.S` |
+| B: allocate first, then window-optimize | medium kernels, 2-4 butterfly fragments, pointwise multiply with reductions | `kernel.sym.S` | `kernel.alloc.S`, `kernel.opt.S` |
+| C: macro RA, unfold, then window-optimize | larger repeated structures, multi-layer NTT fragments, repeated matrix-vector accumulation fragments | `kernel.macro_sym.S` | `kernel.alloc.S`, `kernel.real_alloc.S`, `kernel.opt.S` |
+
+Codex writes symbolic sources and driver/config drafts for the selected
+workflow. Codex does not run the workflow unless the user explicitly asks later.
+
+Prefer a vendored or local Slothy checkout. `slothy_and_ra` uses
+`extern/slothy`; do not assume a globally installed package is the intended
+backend.
+
 ## Rule: Workflow A, allocate and optimize together
 
 ### When to use
@@ -24,6 +39,8 @@ Use for small kernels.
 - Use symbolic vector temporaries.
 - Enable allocation and scheduling in one pass.
 - Disable spills unless the contract explicitly permits them.
+- Expected input: `kernel.sym.S`.
+- Expected output: `kernel.opt.S`.
 
 ### Range/correctness requirements
 
@@ -58,6 +75,8 @@ Use for medium kernels such as 50 to 150 instructions.
 - Pass 1: functional-only register allocation with no reordering.
 - Pass 2: schedule the allocated real assembly using split/window heuristic.
 - Keep `.alloc.s` and `.opt.s` as distinct generated artifacts.
+- Expected input: `kernel.sym.S`.
+- Expected outputs: `kernel.alloc.S`, then `kernel.opt.S`.
 
 ### Range/correctness requirements
 
@@ -97,6 +116,9 @@ stream is too expensive.
 - Unfold macros without another solver-backed allocation pass.
 - Run window optimization on the unfolded real region.
 - Keep macro definitions and generated artifacts reproducible.
+- Expected input: `kernel.macro_sym.S`.
+- Expected outputs: `kernel.alloc.S`, `kernel.real_alloc.S`, then
+  `kernel.opt.S`.
 
 ### Range/correctness requirements
 
@@ -116,3 +138,18 @@ stream is too expensive.
 - Hiding real register constraints inside macro expansion.
 - Interpreting synthetic macro timing as real AArch64 timing.
 - Removing `@slothy:no-unfold` from scaffolding macros.
+
+## Driver configuration notes
+
+- Workflow A should set `constraints.functional_only = False`,
+  `constraints.allow_reordering = True`, and `constraints.allow_spills = False`.
+- Workflow B pass 1 should set `functional_only = True` and
+  `allow_reordering = False`; pass 2 should set `functional_only = False`,
+  `allow_reordering = True`, `variable_size = True`, and enable split heuristic.
+- Workflow C pass 1 should be synthetic functional-only RA; pass 2 should call
+  `slothy.unfold(..., macros=True, aliases=False)`; pass 3 should run
+  window optimization on real unfolded AArch64.
+- `allow_useless_instructions = True` can be appropriate for extracted regions,
+  but the report must say why unused-output warnings are expected.
+- Concrete register numbers are not stable across solver runs; inspect emitted
+  constraints and correctness, not byte-for-byte register choices.

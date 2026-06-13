@@ -12,16 +12,16 @@ import slothy.targets.aarch64.aarch64_neon as AArch64_Neon
 import slothy.targets.aarch64.cortex_a55 as Target_Model
 
 
+WORKFLOW = "allocate-and-optimize"  # allocate-and-optimize | ra-then-window-opt | macro-ra-unfold-window-opt
 SOURCE = Path("KERNEL.sym.S")
-OUTPUT = Path("KERNEL.opt.S")
+ALLOC_OUTPUT = Path("KERNEL.alloc.S")
+REAL_ALLOC_OUTPUT = Path("KERNEL.real_alloc.S")
+OPT_OUTPUT = Path("KERNEL.opt.S")
 REGION_START = "KERNEL_slothy_start"
 REGION_END = "KERNEL_slothy_end"
 
 
 def configure(s):
-    s.config.variable_size = True
-    s.config.constraints.allow_reordering = True
-    s.config.constraints.functional_only = False
     s.config.constraints.allow_spills = False
 
     # Adjust reserved registers to the ABI and kernel contract.
@@ -32,12 +32,76 @@ def configure(s):
     ]
 
 
-def main():
+def new_slothy():
     s = slothy.Slothy(AArch64_Neon, Target_Model)
     configure(s)
+    return s
+
+
+def pass_allocate_and_optimize():
+    s = new_slothy()
+    s.config.variable_size = True
+    s.config.constraints.allow_reordering = True
+    s.config.constraints.functional_only = False
     s.load_source_from_file(str(SOURCE))
     s.optimize(start=REGION_START, end=REGION_END)
-    s.write_source_to_file(str(OUTPUT))
+    s.write_source_to_file(str(OPT_OUTPUT))
+
+
+def pass_register_allocate_only():
+    s = new_slothy()
+    s.config.allow_useless_instructions = True
+    s.config.inputs_are_outputs = False
+    s.config.constraints.functional_only = True
+    s.config.constraints.allow_reordering = False
+    s.load_source_from_file(str(SOURCE))
+    s.optimize(start=REGION_START, end=REGION_END)
+    s.write_source_to_file(str(ALLOC_OUTPUT))
+
+
+def pass_window_optimize_allocated():
+    s = new_slothy()
+    s.config.allow_useless_instructions = True
+    s.config.variable_size = True
+    s.config.split_heuristic = True
+    s.config.constraints.functional_only = False
+    s.config.constraints.allow_reordering = True
+    s.load_source_from_file(str(ALLOC_OUTPUT))
+    s.optimize(start=REGION_START, end=REGION_END)
+    s.write_source_to_file(str(OPT_OUTPUT))
+
+
+def pass_macro_unfold():
+    s = new_slothy()
+    s.load_source_from_file(str(ALLOC_OUTPUT))
+    s.unfold(start=REGION_START, end=REGION_END, macros=True, aliases=False)
+    s.write_source_to_file(str(REAL_ALLOC_OUTPUT))
+
+
+def pass_window_optimize_unfolded():
+    s = new_slothy()
+    s.config.allow_useless_instructions = True
+    s.config.variable_size = True
+    s.config.split_heuristic = True
+    s.config.constraints.functional_only = False
+    s.config.constraints.allow_reordering = True
+    s.load_source_from_file(str(REAL_ALLOC_OUTPUT))
+    s.optimize(start=REGION_START, end=REGION_END)
+    s.write_source_to_file(str(OPT_OUTPUT))
+
+
+def main():
+    if WORKFLOW == "allocate-and-optimize":
+        pass_allocate_and_optimize()
+    elif WORKFLOW == "ra-then-window-opt":
+        pass_register_allocate_only()
+        pass_window_optimize_allocated()
+    elif WORKFLOW == "macro-ra-unfold-window-opt":
+        pass_register_allocate_only()
+        pass_macro_unfold()
+        pass_window_optimize_unfolded()
+    else:
+        raise ValueError(f"unknown WORKFLOW: {WORKFLOW}")
 
 
 if __name__ == "__main__":

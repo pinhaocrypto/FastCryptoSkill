@@ -12,6 +12,20 @@ Source basis:
   optimize, and macro RA/unfold/window-optimize workflows using a vendored
   Slothy checkout.
 
+## Operational policy
+
+Codex must produce these before Slothy is run:
+
+- Correct instruction-selection-level symbolic source.
+- Correct data dependencies and tied-operand relationships.
+- Correct memory contract: loads, stores, offsets, aliasing, and alignment.
+- Correct constant contract: twiddle, modulus, reduction, and representation.
+- Correct clobber and reserved-register policy.
+- Correct post-run tests and validation instructions.
+
+Codex must not treat Slothy as a replacement for ring correctness, range
+proofs, constant-time review, or scheme-level KATs.
+
 ## Rule: Slothy starts after instruction selection
 
 ### When to use
@@ -27,6 +41,8 @@ Use when converting a planned AArch64 Neon micro-kernel into symbolic assembly.
 ### Authoring pattern
 
 - Preserve the intended instruction DAG.
+- Preserve the instruction selection unless the kernel contract explicitly asks
+  for a change.
 - Use symbolic vector temporaries for values Slothy may allocate.
 - Keep ABI pointer registers and explicit reserved registers concrete.
 - Mark only the optimization region for Slothy.
@@ -104,6 +120,8 @@ Use before deciding one-pass, two-pass, or macro workflow.
 - Acceptable region: 50 to 150 instructions.
 - Large region: split into windows or use macro RA/unfold workflow.
 - Never feed a full NTT implementation as one Slothy region.
+- Use one-pass allocation+scheduling for small regions, RA-first/window-opt for
+  medium regions, and macro RA/unfold/window-opt for large repeated regions.
 
 ### Range/correctness requirements
 

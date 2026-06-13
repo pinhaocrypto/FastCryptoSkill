@@ -33,11 +33,13 @@ sequence and produced a kernel contract.
    `references/slothy-region-style.md`.
 4. Convert the contract to symbolic assembly using
    `references/kernel-contract-to-symbolic-asm.md`.
-5. If the region is medium or large, read
+5. Choose the Slothy workflow from region size and structure: one-pass,
+   RA-then-window-opt, or macro RA/unfold/window-opt.
+6. If the region is medium or large, read
    `references/macro-ra-unfold-workflow.md`.
-6. For AArch64 Neon details, read `references/aarch64-neon-slothy-notes.md`.
-7. Emit symbolic `.S`, a driver template, and post-run validation instructions.
-8. Tell the user to run Slothy externally and validate with
+7. For AArch64 Neon details, read `references/aarch64-neon-slothy-notes.md`.
+8. Emit symbolic `.S`, a driver template, and post-run validation instructions.
+9. Tell the user to run Slothy externally and validate with
    `references/slothy-validation-after-run.md`.
 
 ## References to read first
