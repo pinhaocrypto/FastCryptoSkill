@@ -1,14 +1,18 @@
 kernel:
+  id: KERNEL_ID
   name: KERNEL_NAME
-  source: KERNEL_NAME.sym.S
+  scheme: NTRU+ or HAETAE
+  source: kernels/KERNEL_ID.sym.S
   target_arch: aarch64_neon
   target_microarchitecture: cortex_a55
   workflow: allocate-and-optimize # allocate-and-optimize | ra-then-window-opt | macro-ra-unfold-window-opt
 
 region:
-  start_label: KERNEL_NAME_slothy_start
-  end_label: KERNEL_NAME_slothy_end
+  start_label: slothy_start_KERNEL_ID
+  end_label: slothy_end_KERNEL_ID
   expected_instruction_count:
+  live_in: []
+  live_out: []
 
 abi:
   inputs:

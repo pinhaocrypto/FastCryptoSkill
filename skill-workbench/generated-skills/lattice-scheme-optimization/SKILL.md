@@ -36,28 +36,47 @@ Use this skill for:
    Dilithium-like schemes.
 3. Read the variant reference when applicable:
    `references/variants/ntruplus.md` or `references/variants/haetae.md`.
-4. Extract the ring profile: coefficient ring, polynomial modulus, dimensions,
+4. Read the roadmap reference when applicable:
+   `references/roadmaps/ntruplus-kernel-roadmap.md` or
+   `references/roadmaps/haetae-kernel-roadmap.md`.
+5. Read `references/ring-profile-operation-dag-kernel-plan.md`.
+6. Extract the ring profile: coefficient ring, polynomial modulus, dimensions,
    operand ranges, and output conventions.
-5. Build the operation DAG: NTTs, pointwise products, matrix-vector products,
+7. Build the operation DAG: NTTs, pointwise products, matrix-vector products,
    challenge products, verification products, or NTRU-like multiplication.
-6. Select which operations need core polynomial-multiplication reasoning and
+8. Create an assembly kernel plan before any platform assembly work.
+9. Select which operations need core polynomial-multiplication reasoning and
    route those to `lattice-polymul-core`.
-7. Select target platform routes, such as `aarch64-neon-lattice-polymul`.
-8. If the user wants Slothy, stop at an instruction-selection-level kernel
+10. Select target platform routes, such as `aarch64-neon-lattice-polymul`.
+11. If the user wants Slothy, stop at an instruction-selection-level kernel
    contract and hand off to `slothy-symbolic-asm-authoring`.
+12. After each major output, apply
+   `references/review-gates/slothy-scheme-review-gates.md`.
 
 ## References to read first
 
 - For NTRU+ or NTRU-like work, read
   `references/families/ntru-like.md`, then
-  `references/variants/ntruplus.md` when the concrete scheme is NTRU+.
+  `references/variants/ntruplus.md` and
+  `references/roadmaps/ntruplus-kernel-roadmap.md` when the concrete scheme is
+  NTRU+.
 - For HAETAE or Dilithium-like work, read
   `references/families/dilithium-like.md`, then
-  `references/variants/haetae.md` when the concrete scheme is HAETAE.
+  `references/variants/haetae.md` and
+  `references/roadmaps/haetae-kernel-roadmap.md` when the concrete scheme is
+  HAETAE.
 - For completely new ring details, read
   `../lattice-polymul-core/references/new-ring-intake.md`.
 - For AArch64 Neon implementation planning, read
   `../aarch64-neon-lattice-polymul/references/armv8-v9-neon-platform-model.md`.
+- For intermediate artifacts, use:
+  `assets/ring-profile-template.yml`,
+  `assets/operation-dag-template.yml`, and
+  `assets/assembly-kernel-plan-template.yml`.
+- For reusable prompt shapes, read
+  `references/prompts/slothy-skill-implementation-prompts.md`.
+- For review gates, read
+  `references/review-gates/slothy-scheme-review-gates.md`.
 
 ## Validation expectations
 

@@ -97,6 +97,9 @@ For each hot kernel, extract:
   or leaf kernel.
 - Whether a Slothy symbolic region is appropriate.
 
+For kernel ordering, read
+`references/roadmaps/ntruplus-kernel-roadmap.md`.
+
 ## Slothy handoff conditions
 
 Only hand off to `slothy-symbolic-asm-authoring` after:

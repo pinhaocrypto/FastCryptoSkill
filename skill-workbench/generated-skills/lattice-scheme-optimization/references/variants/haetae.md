@@ -102,6 +102,9 @@ For each hot kernel, extract:
 - Public vs secret memory access.
 - Whether the operation is shared across parameter sets.
 
+For kernel ordering, read
+`references/roadmaps/haetae-kernel-roadmap.md`.
+
 ## Slothy handoff conditions
 
 Only hand off to `slothy-symbolic-asm-authoring` after:

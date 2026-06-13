@@ -3,6 +3,9 @@
 
 Fill the placeholders from kernel-contract-template.yml. This template is a
 starting point only. The user runs Slothy externally.
+
+Keep this file generated but human-reviewable. Review target model, reserved
+registers, live-ins/live-outs, and loop options before use.
 """
 
 from pathlib import Path
@@ -10,6 +13,9 @@ from pathlib import Path
 import slothy
 import slothy.targets.aarch64.aarch64_neon as AArch64_Neon
 import slothy.targets.aarch64.cortex_a55 as Target_Model
+# Alternative target model examples:
+# import slothy.targets.aarch64.cortex_a72 as Target_Model
+# import slothy.targets.aarch64.apple_m1_firestorm as Target_Model
 
 
 WORKFLOW = "allocate-and-optimize"  # allocate-and-optimize | ra-then-window-opt | macro-ra-unfold-window-opt

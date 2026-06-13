@@ -39,8 +39,8 @@ constant-time review for new rings or parameter sets.
    `references/neon-transform-selection-for-new-rings.md`.
 6. When the user wants Slothy, produce a clean kernel contract with instruction
    selection, layout, range contract, constant contract, memory contract, and
-   reserved-register constraints, then hand off to
-   `slothy-symbolic-asm-authoring`.
+   reserved-register constraints. Read `references/slothy-handoff.md`, then
+   hand off to `slothy-symbolic-asm-authoring`.
 7. Use `references/case-studies/README.md` only for archetype examples.
 
 ## References to read first

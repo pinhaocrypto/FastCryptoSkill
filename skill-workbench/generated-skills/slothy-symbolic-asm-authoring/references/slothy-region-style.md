@@ -19,9 +19,9 @@ Use for every symbolic kernel source intended for Slothy.
 kernel_name:
     // prologue or pointer setup outside Slothy region
 
-kernel_name_slothy_start:
+slothy_start_kernel_id:
     // symbolic instructions
-kernel_name_slothy_end:
+slothy_end_kernel_id:
 
     ret
 ```
@@ -29,6 +29,9 @@ kernel_name_slothy_end:
 - Keep ABI setup, prologue, epilogue, and non-optimized scaffolding outside the
   Slothy region unless the contract explicitly includes them.
 - Use stable labels that the driver can reference directly.
+- Prefer `slothy_start_<kernel_id>` and `slothy_end_<kernel_id>` for generated
+  kernels. Existing repositories may use `<kernel>_slothy_start`; keep labels
+  consistent with the local driver.
 
 ### Range/correctness requirements
 

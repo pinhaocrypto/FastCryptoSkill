@@ -15,16 +15,19 @@ Use for AArch64 Neon temporary values inside a Slothy optimization region.
 ### Authoring pattern
 
 ```asm
-ldr     Q<a0>, [x0]
-ldr     Q<a1>, [x0, #16]
-add     V<sum0>.8h, V<a0>.8h, V<a1>.8h
-str     Q<sum0>, [x1]
+ldr     Q<v_a0>, [x0]
+ldr     Q<v_a1>, [x0, #16]
+add     V<v_sum0>.8h, V<v_a0>.8h, V<v_a1>.8h
+str     Q<v_sum0>, [x1]
 ```
 
-- Use names such as `a0`, `a1`, `sum0`, `diff0`, `prod0`, `red0`.
+- Prefer vector symbolic names such as `v_a0`, `v_a1`, `v_b0`, `v_zeta0`,
+  `v_q`, `v_tmp0`, `v_sum0`, `v_diff0`, `v_prod0`, and `v_red0`.
 - Treat each symbolic name as one logical value.
 - Use `Q<name>` and `V<name>.8h` as different views of the same vector value.
 - Create new names when a value changes semantically.
+- Emit comments showing mathematical meaning, not only instruction meaning.
+- Mark live-in and live-out symbolic registers near the region labels.
 
 ### Range/correctness requirements
 
@@ -43,6 +46,7 @@ str     Q<sum0>, [x1]
 - Defining `Q<t>` twice while the first `t` is still live.
 - Using `V<a0>.4s` when the contract expects `V<a0>.8h`.
 - Hiding a reduction or range change behind the same symbolic name.
+- Introducing artificial dependencies just to influence scheduling.
 
 ## Rule: Keep pointer and ABI registers concrete by default
 
@@ -58,10 +62,16 @@ register, and fixed platform registers.
 ### Authoring pattern
 
 - Use concrete GPRs such as `x0`, `x1`, `x2` for ABI pointers.
+- Preferred logical GPR names in contracts are `x_in`, `x_out`, `x_zetas`,
+  `x_len`, and `x_tmp0`, but first-pass AArch64 Slothy source should keep ABI
+  pointer registers concrete unless the local Slothy model supports symbolic
+  GPR allocation.
 - Use concrete `sp`, `x29`, `x30` only according to ABI/prologue policy.
 - Reserve platform registers such as `x18` when required.
 - Avoid symbolic GPRs unless the active Slothy target model clearly supports
   them.
+- Keep memory access order explicit. Do not manually interleave unrelated
+  kernels unless the assembly kernel plan asks for software pipelining.
 
 ### Range/correctness requirements
 
@@ -80,6 +90,7 @@ register, and fixed platform registers.
 - Letting Slothy allocate ABI-reserved registers.
 - Making address arithmetic symbolic without target-model support.
 - Forgetting that `x18` may be platform-reserved.
+- Reordering memory operations before aliasing assumptions are documented.
 
 ## Rule: Physical vector registers are leaks unless explicitly reserved
 
@@ -113,3 +124,42 @@ Use for symbolic sources before running Slothy.
 - Leaving physical registers from a handwritten prototype.
 - Using physical registers in comments that get copied into emitted code.
 - Forgetting to reserve a fixed vector register in the driver.
+
+## Rule: Live-in and live-out comments are part of the contract
+
+### When to use
+
+Use for every Slothy region.
+
+### Preconditions
+
+- The assembly kernel plan lists live-ins and live-outs.
+
+### Authoring pattern
+
+```asm
+// live-in: x0=input/output pointer, x1=input pointer, x2=zetas pointer
+// live-in: Q<v_a0> only if preloaded by region contract
+// live-out: Q<v_out0>, Q<v_out1>
+slothy_start_kernel_id:
+    // symbolic instructions
+slothy_end_kernel_id:
+```
+
+### Range/correctness requirements
+
+- Live-out values must be exactly the values consumed by stores, later regions,
+  or the function ABI.
+- Live-in comments must match the driver and kernel contract.
+
+### Validation checklist
+
+- Check all live-outs are defined.
+- Check all values crossing split regions are listed.
+- Check driver outputs or `inputs_are_outputs` settings match the comments.
+
+### Common mistakes
+
+- Splitting a region and forgetting a live temporary.
+- Marking everything live-out to satisfy the solver.
+- Omitting memory-side-effect live-outs.

@@ -1,0 +1,65 @@
+scheme_id: ntruplus # ntruplus | haetae | derived-ntru-like | derived-dilithium-like
+variant_family: ntru-like # ntru-like | dilithium-like
+spec_version:
+repo_url:
+repo_commit:
+parameter_set:
+
+ring:
+  coefficient_ring: Z_q
+  q:
+  q_bits:
+  polynomial_modulus:
+  degree:
+  modulus_shape:
+  transform_length:
+  roots_of_unity:
+  ntt_condition:
+  coefficient_representation:
+  coefficient_storage:
+  arithmetic_width:
+
+module:
+  k:
+  l:
+  matrix_shape:
+  decomposition_constants:
+
+hot_operations:
+  - poly_mul
+  - ntt
+  - intt
+  - pointwise_mul
+  - matrix_vector_mul
+  - challenge_mul
+  - highbits_lowbits_related_arithmetic
+  - encode_decode_related_arithmetic
+  - verification_products
+
+target:
+  arch: aarch64
+  isa: armv8_or_armv9
+  extension: neon
+  slothy: true
+
+source_paths:
+  reference_c:
+  ntt_tables:
+  constants:
+  tests:
+  kats:
+  benchmark_harness:
+
+validation:
+  differential_tests:
+  known_answer_tests:
+  range_proof:
+  constant_time_review:
+  benchmark_harness:
+
+do_not_assume:
+  - classic_ntru_ring
+  - ntru_prime_ring
+  - nttru
+  - dilithium_q_or_tables
+  - paper_parameters_without_current_repo_check

@@ -15,7 +15,7 @@ from pathlib import Path
 SOURCE_SUFFIXES = {".s", ".S", ".asm", ".inc"}
 LABEL_RE = re.compile(r"^\s*([A-Za-z_.$][A-Za-z0-9_.$]*):")
 VECTOR_RE = re.compile(r"\b[vq](?:[0-9]|[12][0-9]|3[01])(?:\.[0-9]+[bhsdq])?\b", re.IGNORECASE)
-CALLEE_GPR_RE = re.compile(r"\bx(?:1[89]|2[0-8]|29|30)\b")
+GPR_RE = re.compile(r"\b[wx](?:[0-9]|[12][0-9]|30)\b")
 
 
 def iter_files(paths: list[str]):
@@ -36,8 +36,13 @@ def strip_comment(line: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Emit warnings for physical register use inside Slothy regions.")
     parser.add_argument("paths", nargs="+", help="Assembly files or directories to scan.")
-    parser.add_argument("--allow-callee-gprs", action="store_true", help="Do not warn about x18-x30 usage.")
+    parser.add_argument("--allow-reg", action="append", default=[], help="Physical register allowed inside regions. May be repeated, e.g. --allow-reg x0 --allow-reg x1.")
+    parser.add_argument("--allow-frame-regs", action="store_true", help="Allow x29/w29 and x30/w30 for frame/link-register scaffolding.")
     args = parser.parse_args()
+    allowed = {r.lower() for r in args.allow_reg}
+    allowed.update({"x0", "w0", "x1", "w1", "x2", "w2", "x3", "w3", "x4", "w4", "x5", "w5", "x6", "w6", "x7", "w7", "sp"})
+    if args.allow_frame_regs:
+        allowed.update({"x29", "w29", "x30", "w30"})
 
     total = 0
     for path in iter_files(args.paths):
@@ -62,11 +67,14 @@ def main() -> int:
 
             code = strip_comment(line)
             for match in VECTOR_RE.finditer(code):
-                print(f"{path}:{lineno}: warning[PHYS001]: physical vector register '{match.group(0)}' inside Slothy region; use symbolic Q<name>/V<name> unless explicitly reserved.")
-                total += 1
-            if not args.allow_callee_gprs:
-                for match in CALLEE_GPR_RE.finditer(code):
-                    print(f"{path}:{lineno}: warning[PHYS002]: callee-saved or platform-sensitive GPR '{match.group(0)}' inside region; verify ABI/reserved-register policy.")
+                reg = match.group(0).split(".", 1)[0].lower()
+                if reg not in allowed:
+                    print(f"{path}:{lineno}: warning[PHYS001]: physical vector register '{match.group(0)}' inside Slothy region; use symbolic Q<name>/V<name> unless explicitly reserved.")
+                    total += 1
+            for match in GPR_RE.finditer(code):
+                reg = match.group(0).lower()
+                if reg not in allowed:
+                    print(f"{path}:{lineno}: warning[PHYS002]: physical GPR '{match.group(0)}' inside region; verify ABI input/output or pass --allow-reg if explicitly reserved.")
                     total += 1
 
     if total == 0:

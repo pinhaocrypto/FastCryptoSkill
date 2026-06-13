@@ -17,6 +17,10 @@ SYMBOLIC_RE = re.compile(r"\b(?:Q|V|D|S|H|B|X|W)?<([A-Za-z_][A-Za-z0-9_]*)>")
 ANGLE_RE = re.compile(r"<[^>]*>")
 LABEL_RE = re.compile(r"^\s*([A-Za-z_.$][A-Za-z0-9_.$]*):")
 INSTR_RE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_.]*)\b")
+BRANCH_RE = re.compile(r"^\s*(b(?:\.[a-z]+)?|br|blr|ret|cbz|cbnz|tbz|tbnz)\b", re.IGNORECASE)
+LOAD_STORE_RE = re.compile(r"^\s*(?:ld[0-9a-z]*|st[0-9a-z]*)\b", re.IGNORECASE)
+REGISTER_OFFSET_RE = re.compile(r"\[[^\]]*,\s*[wx](?:[0-9]|[12][0-9]|30)\b[^\]]*\]")
+SECRET_WORD_RE = re.compile(r"\b(secret|priv|private|sk|key|coeff|coef|poly|challenge|nonce)\b", re.IGNORECASE)
 LIKELY_DEF_MNEMONICS = {
     "ldr", "ld1", "ld2", "ld3", "ld4",
     "add", "sub", "mul", "mla", "mls", "smull", "umull",
@@ -72,8 +76,68 @@ def main() -> int:
             total += 1
 
         defined: set[str] = set()
+        in_region = False
+        region_start_line = None
+        region_has_live_in = False
+        region_has_live_out = False
+        region_has_range = False
+        region_has_reserved = False
         for lineno, line in enumerate(lines, 1):
+            label = LABEL_RE.match(line)
+            if label and "slothy_start" in label.group(1):
+                in_region = True
+                region_start_line = lineno
+                region_has_live_in = False
+                region_has_live_out = False
+                region_has_range = False
+                region_has_reserved = False
+                continue
+            if label and "slothy_end" in label.group(1):
+                if in_region:
+                    if not region_has_live_in:
+                        print(f"{path}:{region_start_line}: warning[SYM006]: Slothy region has no live-in comment.")
+                        total += 1
+                    if not region_has_live_out:
+                        print(f"{path}:{region_start_line}: warning[SYM007]: Slothy region has no live-out comment.")
+                        total += 1
+                    if not region_has_range:
+                        print(f"{path}:{region_start_line}: warning[SYM008]: Slothy region has no coefficient range comment.")
+                        total += 1
+                    if not region_has_reserved:
+                        print(f"{path}:{region_start_line}: warning[SYM009]: Slothy region has no reserved physical register comment.")
+                        total += 1
+                in_region = False
+                region_start_line = None
+                continue
+
+            lower_line = line.lower()
+            if in_region:
+                if "live-in" in lower_line or "live in" in lower_line:
+                    region_has_live_in = True
+                if "live-out" in lower_line or "live out" in lower_line:
+                    region_has_live_out = True
+                if "range" in lower_line or "coefficient bounds" in lower_line or "bounds before" in lower_line:
+                    region_has_range = True
+                if "reserved" in lower_line and ("reg" in lower_line or "physical" in lower_line):
+                    region_has_reserved = True
+
             code = strip_comment(line)
+            if in_region and BRANCH_RE.search(code):
+                mnemonic = BRANCH_RE.search(code).group(1).lower()
+                if mnemonic != "ret":
+                    print(f"{path}:{lineno}: warning[SYM010]: branch-like instruction inside Slothy region; verify it is public and supported.")
+                    total += 1
+                else:
+                    print(f"{path}:{lineno}: warning[SYM011]: ret inside Slothy region; keep ABI scaffolding outside the optimized region unless intentional.")
+                    total += 1
+            if in_region and LOAD_STORE_RE.search(code):
+                if REGISTER_OFFSET_RE.search(code):
+                    print(f"{path}:{lineno}: warning[SYM012]: register-indexed load/store inside Slothy region; verify address is public and memory contract allows it.")
+                    total += 1
+                if SECRET_WORD_RE.search(line) and "[" in code and "]" in code:
+                    print(f"{path}:{lineno}: warning[SYM013]: secret/coefficient-looking memory access; verify no secret-dependent address.")
+                    total += 1
+
             for angle in ANGLE_RE.findall(code):
                 if not SYMBOLIC_RE.fullmatch(angle):
                     print(f"{path}:{lineno}: warning[SYM003]: unusual symbolic token '{angle}'. Use names like Q<a0> or V<a0>.8h.")

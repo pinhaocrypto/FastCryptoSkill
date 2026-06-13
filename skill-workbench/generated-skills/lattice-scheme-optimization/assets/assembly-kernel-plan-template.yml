@@ -1,0 +1,73 @@
+kernel_id:
+scheme_id:
+parameter_set:
+platform: aarch64-neon
+slothy_region: true
+slothy_workflow: allocate-and-optimize # allocate-and-optimize | ra-then-window-opt | macro-ra-unfold-window-opt
+
+instruction_selection:
+  loads: []
+  arithmetic: []
+  modular_multiply: []
+  reductions: []
+  stores: []
+  forbidden_changes: []
+
+register_classes:
+  vector_symbolic:
+    - v_a0
+    - v_a1
+    - v_b0
+    - v_zeta0
+    - v_q
+    - v_tmp0
+  gpr_symbolic:
+    - x_in
+    - x_out
+    - x_zetas
+    - x_len
+    - x_tmp0
+
+physical_register_policy:
+  abi_inputs:
+    - x0
+    - x1
+    - x2
+  abi_outputs:
+    - x0
+  reserved_physical:
+    - sp
+    - x18
+    - x29
+    - x30
+  fixed_vector_registers: []
+  physical_vector_temps_allowed: false
+
+region:
+  start_label: slothy_start_KERNEL_ID
+  end_label: slothy_end_KERNEL_ID
+  expected_instruction_count:
+  live_in: []
+  live_out: []
+
+contracts:
+  range_contract:
+  constant_contract:
+  memory_contract:
+  constant_time_contract:
+
+outputs:
+  symbolic_source: kernels/KERNEL_ID.sym.S
+  slothy_driver: kernels/opt_KERNEL_ID.py
+  tests: tests/test_KERNEL_ID.c
+  report: reports/KERNEL_ID_slothy_report.md
+
+validation:
+  static_checks:
+    - check-symbolic-asm.py
+    - check-slothy-region-size.py
+    - check-physical-reg-leaks.py
+  assemble:
+  differential_tests:
+  kats:
+  benchmark:

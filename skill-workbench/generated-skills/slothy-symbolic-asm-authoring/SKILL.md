@@ -38,8 +38,10 @@ sequence and produced a kernel contract.
 6. If the region is medium or large, read
    `references/macro-ra-unfold-workflow.md`.
 7. For AArch64 Neon details, read `references/aarch64-neon-slothy-notes.md`.
-8. Emit symbolic `.S`, a driver template, and post-run validation instructions.
-9. Tell the user to run Slothy externally and validate with
+8. For driver output, read `references/slothy-driver-template.md`.
+9. Before handoff, read `references/symbolic-kernel-quality-checklist.md`.
+10. Emit symbolic `.S`, a driver template, and post-run validation instructions.
+11. Tell the user to run Slothy externally and validate with
    `references/slothy-validation-after-run.md`.
 
 ## References to read first
@@ -48,6 +50,8 @@ sequence and produced a kernel contract.
 - For symbolic source style, read
   `references/symbolic-register-conventions.md`.
 - For region labels and sizing, read `references/slothy-region-style.md`.
+- Before delivering symbolic assembly, read
+  `references/symbolic-kernel-quality-checklist.md`.
 
 ## Assets and scripts
 

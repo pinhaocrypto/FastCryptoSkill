@@ -1,5 +1,16 @@
-// Slothy symbolic AArch64 Neon kernel template.
-// Fill this from assets/kernel-contract-template.yml.
+// Kernel: KERNEL_ID
+// Scheme: NTRU+ or HAETAE
+// Platform: AArch64 Neon
+// Input representation:
+// Output representation:
+// Coefficient bounds before:
+// Coefficient bounds after:
+// Constants:
+// Live-in:
+// Live-out:
+// Reserved physical registers:
+//
+// Fill this from an assembly-kernel-plan.yml or kernel-contract-template.yml.
 // Keep this source clean and dataflow-oriented. Do not hand-schedule final code.
 
 .text
@@ -16,17 +27,25 @@ KERNEL_NAME:
     // Keep prologue, epilogue, and ABI scaffolding outside Slothy region unless
     // the contract explicitly includes them.
 
-KERNEL_NAME_slothy_start:
-    // range: document input ranges here
-    // const: document constant representation here
-    // memory: document load/store contract here
+    // setup / ABI movement if needed
 
-    ldr     Q<a0>, [x0]
-    ldr     Q<a1>, [x1]
-    add     V<sum0>.8h, V<a0>.8h, V<a1>.8h
-    str     Q<sum0>, [x0]
+slothy_start_KERNEL_ID:
+    // Clean symbolic instruction-selection-level code.
+    // No premature hand scheduling.
+    // No physical temp registers unless explicitly allowed.
+    // live-in:
+    // live-out:
+    // reserved physical registers:
+    // range:
+    // const:
+    // memory:
 
-KERNEL_NAME_slothy_end:
+    ldr     Q<v_a0>, [x0]
+    ldr     Q<v_a1>, [x1]
+    add     V<v_sum0>.8h, V<v_a0>.8h, V<v_a1>.8h
+    str     Q<v_sum0>, [x0]
+
+slothy_end_KERNEL_ID:
     ret
 
 .size KERNEL_NAME, .-KERNEL_NAME
